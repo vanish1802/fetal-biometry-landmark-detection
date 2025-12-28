@@ -1,36 +1,30 @@
 # Quick Reference Commands
 
-## Training Commands
+## Environment Setup
 ```bash
-# Train with default settings
-python task_1_landmark/Python\ Script/Trainer.py --img_dir data/Images --annotations_file data/ann.csv
-
-# Train with custom hyperparameters
-python task_1_landmark/Python\ Script/Trainer.py \
-    --img_dir data/Images \
-    --annotations_file data/ann.csv \
-    --epochs 150 \
-    --batch_size 32 \
-    --lr 0.001
-
-# Resume training (requires implementation of resume flag in Trainer.py or manual load)
-# Currently, you must modify the script or simply load weights
+conda activate fetal_biometry
+cd task_1_landmark
 ```
 
-## Testing Commands
+## Training
 ```bash
-# Test with specific model
-python task_1_landmark/Python\ Script/Tester.py \
-    --model_path task_1_landmark/Model\ Weights/hypothesis_1_best.pth \
-    --test_dir data/TestImages \
-    --test_annotations data/test.csv
+# Basic training
+python Python\ Script/Trainer.py
 
-# Test with visualization output
-python task_1_landmark/Python\ Script/Tester.py \
-    --model_path task_1_landmark/Model\ Weights/hypothesis_1_best.pth \
-    --test_dir data/TestImages \
-    --test_annotations data/test.csv \
-    --viz_dir visualizations/
+# With arguments
+python Python\ Script/Trainer.py --data_dir ./dataset --epochs 100 --batch_size 16 --model unet
+
+# Resume from checkpoint
+python Python\ Script/Trainer.py --resume Model\ Weights/checkpoint.pth
+```
+
+## Testing
+```bash
+# Run inference
+python Python\ Script/Tester.py --model_path Model\ Weights/hypothesis_final_full_saved_model.pth --test_dir ./test_images
+
+# With visualization
+python Python\ Script/Tester.py --model_path Model\ Weights/hypothesis_1_full_saved_model.pth --visualize --output_dir ./predictions
 ```
 
 ## Git Commands
@@ -38,24 +32,23 @@ python task_1_landmark/Python\ Script/Tester.py \
 # Check status
 git status
 
-# Add changes
+# Add all changes
 git add .
 
-# Commit changes
-git commit -m "Description of changes"
+# Commit
+git commit -m "Update: [describe changes]"
 
-# Push to GitHub
+# Push
 git push origin main
+
+# Pull latest
+git pull origin main
 ```
 
-## Environment Management
+## Monitoring Training
 ```bash
-# Activate environment
-conda activate fetal_biometry
+# If using tensorboard
+tensorboard --logdir=tensorboard_logs
 
-# Deactivate environment
-conda deactivate
-
-# Export environment
-conda env export > environment.yml
+# View in browser at localhost:6006
 ```

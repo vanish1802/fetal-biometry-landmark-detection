@@ -1,49 +1,57 @@
 # Fetal Biometry Landmark Detection System
-**Origin Medical AI Research Intern Role Challenge**
+**Origin Medical AI Research Intern Role Challenge Submission**
+
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-1.10+-red.svg)](https://pytorch.org/)
 
 ## 🎯 Project Overview
-Deep learning system for detecting BPD and OFD landmark points in fetal axial ultrasound images using PyTorch. This project was developed as part of the Origin Medical AI Research Intern role challenge.
+Deep learning system for automated detection of BPD (Biparietal Diameter) and OFD (Occipitofrontal Diameter) landmark points in fetal axial ultrasound images.
 
-## 🏗️ Architecture
-- **Task**: Landmark Detection (Part A)
-- **Approach**: Heatmap Regression using CNNs
-- **Models Implemented**: 
-  1. **U-Net Baseline**: Standard encoder-decoder for robust localization.
-  2. **ResNet50 + FPN**: Feature Pyramid Network for multi-scale context.
-  3. **MobileNetV2-UNet**: Lightweight architecture for efficiency.
+**Task**: Detect 4 landmark points (2 per biometry measurement) using heatmap regression with CNNs.
+
+## 🏗️ Architecture Approaches Implemented
+1. **U-Net Baseline** - Standard encoder-decoder with skip connections
+2. **ResNet50 + FPN** - Transfer learning with Feature Pyramid Network
+3. **MobileNetV2** - Lightweight architecture for efficiency
 
 ## 📁 Project Structure
 ```
-Antigravity_Assignment/
+.
+├── COMMANDS.md
+├── ReadMe.md
+├── SUBMISSION_CHECKLIST.md
+├── dummy_dataset/
+├── requirements.txt
 ├── task_1_landmark/
-│   ├── Model Weights/       # Trained models (ignored by git, see Download)
-│   ├── Python Script/       # Source code
-│   │   ├── Trainer.py       # Training pipeline
-│   │   ├── Tester.py        # Inference pipeline
-│   │   ├── models.py        # Model architectures
-│   │   ├── data_utils.py    # Data loading & augmentation
-│   │   ├── visualize.py     # Visualization tools
-│   │   └── metrics.py       # Evaluation metrics
-│   ├── Report/              # Project report
-│   └── ReadMe.md            # Internal documentation
-├── download_weights.py      # Script to download pre-trained weights
-└── requirements.txt         # Project dependencies
+│   ├── Model Weights/
+│   ├── Python Script/
+│   │   ├── Assets/
+│   │   ├── Tester.py
+│   │   ├── Trainer.py
+│   │   ├── data_utils.py
+│   │   ├── metrics.py
+│   │   ├── models.py
+│   │   ├── verify_pipeline.py
+│   │   └── visualize.py
+│   └── Report/
+│       └── Report.md
+└── task_1_segmentation/
 ```
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 - Python 3.8+
+- PyTorch 1.10+
 - CUDA-capable GPU (recommended)
-- 8GB+ RAM
 
 ### Installation
 ```bash
-# Clone repository
-git clone https://github.com/YOUR_USERNAME/fetal-biometry-detection.git
-cd fetal-biometry-detection
+# Clone the repository
+git clone https://github.com/YOUR_USERNAME/fetal-biometry-landmark-detection.git
+cd fetal-biometry-landmark-detection
 
-# Create conda environment (optional but recommended)
+# Create conda environment
 conda create -n fetal_biometry python=3.8
 conda activate fetal_biometry
 
@@ -51,59 +59,64 @@ conda activate fetal_biometry
 pip install -r requirements.txt
 ```
 
-### Dataset Setup
-1. Place your dataset in a folder (e.g., `dataset/Images`).
-2. Ensure you have an annotations CSV file with columns: `image_name, x1, y1, x2, y2, x3, y3, x4, y4`.
+### Dataset Preparation
+1. Download dataset 
+2. Place images and annotations in the `dataset` folder
+3. Update paths in `Trainer.py` or use command line arguments
 
 ### Training
-To train the model:
 ```bash
 cd task_1_landmark
-python Python\ Script/Trainer.py \
-    --img_dir /path/to/dataset/Images \
-    --annotations_file /path/to/annotations.csv \
-    --model_name unet \
-    --epochs 50 \
-    --batch_size 16
+python Python\ Script/Trainer.py --data_dir ../dataset --epochs 100 --batch_size 16
 ```
-See `COMMANDS.md` for more examples.
 
-### Testing
-To test the model and generate predictions:
+### Testing/Inference
 ```bash
-python Python\ Script/Tester.py \
-    --model_path "Model Weights/hypothesis_1_best.pth" \
-    --test_dir /path/to/test/images \
-    --test_annotations /path/to/test.csv \
-    --output_csv submission.csv
+python Python\ Script/Tester.py --model_path Model\ Weights/hypothesis_final_full_saved_model.pth --test_dir ../test_images
 ```
 
-### Model Weights
-Due to file size limits, `.pth` files are not stored in this repository.
-After training, weights are saved in `task_1_landmark/Model Weights/`.
-To download pre-trained weights (if available):
-```bash
-python download_weights.py
-```
+## 📊 Model Performance
+[To be updated after training on real data]
 
-## 📊 Results
-- **Metric**: Mean Radial Error (MRE) in pixels/mm.
-- **Performance**:
-    - U-Net Baseline: [Insert Result]
-    - ResNet+FPN: [Insert Result]
+## 📝 Technical Details
 
-## 📝 Report
-Detailed methodology, experiments, and analysis are available in `task_1_landmark/Report/Report.md`.
+### Data Preprocessing
+- CLAHE enhancement for ultrasound images
+- Gaussian heatmap generation (sigma=2.5)
+- Augmentation: rotation, scaling, translation, brightness/contrast
+
+### Training Configuration
+- Optimizer: Adam
+- Loss: MSE between predicted and ground truth heatmaps
+- Learning rate: 1e-4 with scheduling
+- Batch size: 16-32
+
+### Evaluation Metrics
+- Mean Radial Error (MRE)
+- Detection accuracy within thresholds (2mm, 5mm, 10mm)
+
+## 📖 Documentation
+- **Full Report**: See `Report/Report.md` for detailed methodology, experiments, and results
+- **Code Documentation**: All functions have docstrings following Google style
 
 ## 🔗 References
-- [Regressing Heatmaps for Multiple Landmark Localization](https://www.tugraz.at/fileadmin/user_upload/Institute/ICG/Images/team_bischof/mib/paper_pdfs/MICCAI2016_CNNHeatmaps.pdf)
-- [BiometryNet Paper](https://discovery.ucl.ac.uk/10158124/1/2206.14678.pdf)
+- [Regressing Heatmaps for Multiple Landmark Localization using CNNs](https://www.tugraz.at/fileadmin/user_upload/Institute/ICG/Images/team_bischof/mib/paper_pdfs/MICCAI2016_CNNHeatmaps.pdf)
+- [Cephalometric Landmark Detection by AFP Fusion](https://arxiv.org/abs/1804.03999)
+- [BiometryNet: Landmark-based Fetal Biometry](https://discovery.ucl.ac.uk/10158124/1/2206.14678.pdf)
 
 ## 👤 Author
-Vanish - MS Research, CSE, IIT Indore
+**Vanish**  
+MS (Research) in Computer Science and Engineering  
+IIT Indore  
+
+Research Focus: Automatic Diabetic Retinopathy Detection using Deep Learning
 
 ## 📧 Contact
-For questions: [your-email]
+[Your email]
 
 ## 🙏 Acknowledgments
-Origin Medical Role Challenge
+- Origin Medical for the role challenge opportunity
+- Reference paper authors for methodological guidance
+
+## 📄 License
+This project is for educational and evaluation purposes as part of Origin Medical's recruitment process.

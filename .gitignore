@@ -1,27 +1,45 @@
 # Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*$py.class
+*.so
 .Python
 env/
 venv/
-.env
-.venv
-pip-log.txt
-pip-delete-this-directory.txt
+.ipynb_checkpoints/
 
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# Project specific
-dataset/
-dummy_dataset/
+# Model weights (too large for GitHub)
 Model Weights/*.pth
+*.pth
+*.pt
+*.h5
+
+# Data
+dataset/
+data/
+*.jpg
+*.png
+*.jpeg
+*.dcm
+dummy_dataset/
+
+# Logs
 *.log
 tensorboard_logs/
 logs/
-visualizations/
+wandb/
 
-# System
+# OS
 .DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Outputs
+outputs/
+predictions/
+visualizations/
